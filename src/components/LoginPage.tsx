@@ -9,6 +9,7 @@ import {
   Radio,
 } from 'lucide-react';
 import loginBg from '../assets/login-bg.jpg';
+import AnimatedBackground from './AnimatedBackground';
 
 interface StepItem {
   id: number;
@@ -111,8 +112,9 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen w-full bg-[#050505] text-white flex items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
-      <div className="w-full max-w-[460px] md:max-w-[920px] rounded-[14px] border border-white/[0.08] bg-[#0A0A0A] overflow-hidden grid grid-cols-1 md:grid-cols-2">
+    <main className="relative min-h-screen w-full bg-[#050505] text-white flex items-center justify-center px-4 py-6 sm:px-6 lg:px-8 overflow-hidden">
+      <AnimatedBackground />
+      <div className="relative z-10 w-full max-w-[460px] md:max-w-[920px] rounded-[14px] border border-white/[0.08] bg-[#0A0A0A] overflow-hidden grid grid-cols-1 md:grid-cols-2">
         {/* Left Side — Visual Panel */}
         <section
           aria-label="Workspace overview"

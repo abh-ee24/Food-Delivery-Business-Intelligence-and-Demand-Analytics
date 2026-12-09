@@ -20,3 +20,38 @@
   }
 }
 
+@keyframes aurora-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, 28px, 0) scale(1.08);
+  }
+}
+
+@keyframes aurora-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-36px, -24px, 0) scale(1.06);
+  }
+}
+
+.animate-aurora-slow {
+  animation: aurora-slow 14s ease-in-out infinite;
+}
+
+.animate-aurora-reverse {
+  animation: aurora-reverse 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-slow,
+  .animate-aurora-reverse {
+    animation: none;
+  }
+}
+
