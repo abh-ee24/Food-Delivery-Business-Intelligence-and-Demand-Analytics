@@ -22,11 +22,23 @@ import { WelcomeSection } from './WelcomeSection';
 import { DemandAnalyticsPage } from '../demand/DemandAnalyticsPage';
 
 interface DashboardPageProps {
+  activeSection?: NavSectionId;
+  onSectionChange?: (section: NavSectionId) => void;
   onSignOut: () => void;
 }
 
-export default function DashboardPage({ onSignOut }: DashboardPageProps) {
-  const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+export default function DashboardPage({
+  activeSection: controlledSection,
+  onSectionChange,
+  onSignOut,
+}: DashboardPageProps) {
+  const [internalSection, setInternalSection] =
+    useState<NavSectionId>('dashboard');
+  const activeSection = controlledSection ?? internalSection;
+  const setActiveSection = (section: NavSectionId) => {
+    setInternalSection(section);
+    onSectionChange?.(section);
+  };
   const [dateRange, setDateRange] = useState<DateRangeKey>('30d');
   const [zoneFilter, setZoneFilter] = useState<ZoneFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');

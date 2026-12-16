@@ -4,11 +4,13 @@ import {
   EyeOff,
   KeyRound,
   Layers,
+  Loader2,
   Lock,
   Mail,
   Radio,
 } from 'lucide-react';
 import loginBg from '../assets/login-bg.jpg';
+import { loginWithCredentials, type AuthUser } from '../lib/authClient';
 import AnimatedBackground from './AnimatedBackground';
 
 interface StepItem {
@@ -72,17 +74,26 @@ function GitHubIcon() {
   );
 }
 
-export default function LoginPage() {
+interface LoginPageProps {
+  onLoginSuccess?: (user?: AuthUser) => void;
+}
+
+export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [activeStep, setActiveStep] = useState<number>(1);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     setNotice(null);
+    setAuthError(null);
 
     const trimmedEmail = email.trim();
     const nextErrors: { email?: string; password?: string } = {};
@@ -93,7 +104,7 @@ export default function LoginPage() {
       nextErrors.email = 'Please enter a valid email address.';
     }
 
-    if (!password.trim()) {
+    if (!password) {
       nextErrors.password = 'Please enter your password.';
     }
 
@@ -103,7 +114,19 @@ export default function LoginPage() {
     }
 
     setErrors({});
-    setNotice(`Credentials validated for ${trimmedEmail}.`);
+    setIsSubmitting(true);
+
+    const result = await loginWithCredentials(trimmedEmail, password);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setAuthError(result.error || 'Invalid email or password.');
+      return;
+    }
+
+    if (onLoginSuccess) {
+      onLoginSuccess(result.user);
+    }
   };
 
   const handlePlaceholderAction = (label: string) => {
@@ -274,6 +297,7 @@ export default function LoginPage() {
                       if (errors.email) {
                         setErrors((prev) => ({ ...prev, email: undefined }));
                       }
+                      if (authError) setAuthError(null);
                       if (notice) setNotice(null);
                     }}
                     placeholder="you@fernwood.co"
@@ -321,6 +345,7 @@ export default function LoginPage() {
                       if (errors.password) {
                         setErrors((prev) => ({ ...prev, password: undefined }));
                       }
+                      if (authError) setAuthError(null);
                       if (notice) setNotice(null);
                     }}
                     placeholder="Enter your password"
@@ -375,10 +400,27 @@ export default function LoginPage() {
               {/* 9. Main Sign In button */}
               <button
                 type="submit"
-                className="mt-4 inline-flex h-[42px] w-full items-center justify-center rounded-[10px] bg-white px-4 text-[13.5px] font-semibold text-[#0A0A0A] transition-all duration-150 hover:bg-[#EAEAEF] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] cursor-pointer"
+                disabled={isSubmitting}
+                className="mt-4 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-white px-4 text-[13.5px] font-semibold text-[#0A0A0A] transition-all duration-150 hover:bg-[#EAEAEF] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
-                Sign In
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  'Sign In'
+                )}
               </button>
+
+              {authError && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-[10px] border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-[12.5px] font-medium text-red-400"
+                >
+                  {authError}
+                </p>
+              )}
 
               {notice && (
                 <p
