@@ -19,6 +19,7 @@ import { DashboardLayout } from './DashboardLayout';
 import { KPICard } from './KPICard';
 import { ModulePlaceholder } from './ModulePlaceholder';
 import { WelcomeSection } from './WelcomeSection';
+import { DemandAnalyticsPage } from '../demand/DemandAnalyticsPage';
 
 interface DashboardPageProps {
   onSignOut: () => void;
@@ -100,6 +101,8 @@ export default function DashboardPage({ onSignOut }: DashboardPageProps) {
             zoneFilter={zoneFilter}
           />
         </div>
+      ) : activeSection === 'demand' ? (
+        <DemandAnalyticsPage />
       ) : (
         <ModulePlaceholder
           section={activeSection}
